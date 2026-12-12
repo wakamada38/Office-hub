@@ -15,7 +15,6 @@ jobs:
         with:
           distribution: temurin
           java-version: '17'
-      
       - uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: '8.7'
@@ -38,7 +37,7 @@ jobs:
           android {
             namespace 'com.wakamada38.officehub'
             compileSdk 34
-            defaultConfig { applicationId 'com.wakamada38.officehub'; minSdk 24; targetSdk 34; versionCode 1; versionName '1.0' }
+            defaultConfig { applicationId 'com.wakamada38.officehub'; minSdk 24; targetSdk 34; versionCode 2; versionName '1.1' }
             compileOptions { sourceCompatibility JavaVersion.VERSION_17; targetCompatibility JavaVersion.VERSION_17 }
           }
           EOF_2
@@ -53,6 +52,7 @@ jobs:
           <intent-filter><action android:name="android.intent.action.VIEW"/><category android:name="android.intent.category.DEFAULT"/><category android:name="android.intent.category.BROWSABLE"/><data android:scheme="content"/><data android:scheme="file"/><data android:mimeType="application/vnd.openxmlformats-officedocument.wordprocessingml.document"/><data android:mimeType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"/><data android:mimeType="application/vnd.openxmlformats-officedocument.presentationml.presentation"/><data android:mimeType="application/vnd.ms-excel"/><data android:mimeType="text/csv"/><data android:mimeType="text/comma-separated-values"/><data android:mimeType="text/tab-separated-values"/><data android:mimeType="text/plain"/><data android:mimeType="text/markdown"/><data android:mimeType="text/html"/></intent-filter>
           <intent-filter><action android:name="android.intent.action.SEND"/><category android:name="android.intent.category.DEFAULT"/><data android:mimeType="application/vnd.openxmlformats-officedocument.wordprocessingml.document"/><data android:mimeType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"/><data android:mimeType="application/vnd.openxmlformats-officedocument.presentationml.presentation"/><data android:mimeType="application/vnd.ms-excel"/><data android:mimeType="text/csv"/><data android:mimeType="text/comma-separated-values"/><data android:mimeType="text/tab-separated-values"/><data android:mimeType="text/plain"/><data android:mimeType="text/markdown"/><data android:mimeType="text/html"/></intent-filter>
           <intent-filter><action android:name="android.intent.action.SEND_MULTIPLE"/><category android:name="android.intent.category.DEFAULT"/><data android:mimeType="application/vnd.openxmlformats-officedocument.wordprocessingml.document"/><data android:mimeType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"/><data android:mimeType="application/vnd.openxmlformats-officedocument.presentationml.presentation"/><data android:mimeType="application/vnd.ms-excel"/><data android:mimeType="text/csv"/><data android:mimeType="text/comma-separated-values"/><data android:mimeType="text/tab-separated-values"/><data android:mimeType="text/plain"/><data android:mimeType="text/markdown"/><data android:mimeType="text/html"/></intent-filter>
+          <intent-filter><action android:name="android.intent.action.VIEW"/><category android:name="android.intent.category.DEFAULT"/><category android:name="android.intent.category.BROWSABLE"/><data android:scheme="content"/><data android:scheme="file"/><data android:host="*"/><data android:mimeType="*/*"/><data android:pathPattern=".*\\.docx"/><data android:pathPattern=".*\\..*\\.docx"/><data android:pathPattern=".*\\..*\\..*\\.docx"/><data android:pathPattern=".*\\.xlsx"/><data android:pathPattern=".*\\..*\\.xlsx"/><data android:pathPattern=".*\\..*\\..*\\.xlsx"/><data android:pathPattern=".*\\.xls"/><data android:pathPattern=".*\\..*\\.xls"/><data android:pathPattern=".*\\..*\\..*\\.xls"/><data android:pathPattern=".*\\.pptx"/><data android:pathPattern=".*\\..*\\.pptx"/><data android:pathPattern=".*\\..*\\..*\\.pptx"/><data android:pathPattern=".*\\.csv"/><data android:pathPattern=".*\\..*\\.csv"/><data android:pathPattern=".*\\..*\\..*\\.csv"/><data android:pathPattern=".*\\.tsv"/><data android:pathPattern=".*\\..*\\.tsv"/><data android:pathPattern=".*\\..*\\..*\\.tsv"/><data android:pathPattern=".*\\.txt"/><data android:pathPattern=".*\\..*\\.txt"/><data android:pathPattern=".*\\..*\\..*\\.txt"/><data android:pathPattern=".*\\.md"/><data android:pathPattern=".*\\..*\\.md"/><data android:pathPattern=".*\\..*\\..*\\.md"/></intent-filter>
           </activity>
           </application>
           </manifest>
@@ -163,4 +163,3 @@ jobs:
           tag_name: android-build-${{ github.run_number }}
           name: Office Hub Android ${{ github.run_number }}
           files: Office-Hub.apk
-
