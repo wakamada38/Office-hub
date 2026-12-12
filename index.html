@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Office Hub</title>
+<meta name="claude:search" content="An all-in-one office suite that runs in the browser with three apps you switch between from a bottom tab bar: a spreadsheet like Google Sheets, a word processor like Google Docs or Word, and a slide presentation maker like PowerPoint. Work is saved on the device.">
+<meta name="theme-color" content="#1a73e8">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icon-192.png">
+<meta name="mobile-web-app-capable" content="yes">
+
+<style>
+:root{--bg:#fff;--fg:#1f2328;--bd:#d0d7de;--tb:#f8f9fa;--ac:#1a73e8;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root{--bg:#1b1d21;--fg:#e6e8eb;--bd:#3a3f46;--tb:#22252a;--ac:#7fb0ff;color-scheme:dark}}
+html,body{height:100%;margin:0}
+body{background:var(--bg);color:var(--fg);font:14px system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;display:flex;flex-direction:column;overflow:hidden}
+#fr{flex:1;position:relative;min-height:0}
+iframe{position:absolute;inset:0;width:100%;height:100%;border:0;display:none;background:var(--bg)}
+iframe.on{display:block}
+nav{flex:none;display:flex;border-top:1px solid var(--bd);background:var(--tb)}
+nav button{flex:1;border:0;border-top:3px solid transparent;background:none;color:var(--fg);font:inherit;font-size:11px;padding:6px 0 7px;display:flex;flex-direction:column;align-items:center;gap:1px;cursor:pointer;opacity:.7}
+nav button span{font-size:20px;line-height:1.2}
+nav button.on{border-top-color:var(--ac);color:var(--ac);opacity:1;font-weight:600}
+#ins{display:none}
+</style></head><body>
+<div id="fr"><iframe id="f-sheets" title="Sheets" allow="fullscreen; clipboard-read; clipboard-write"></iframe><iframe id="f-docs" title="Docs" allow="fullscreen; clipboard-read; clipboard-write"></iframe><iframe id="f-slides" title="Slides" allow="fullscreen; clipboard-read; clipboard-write"></iframe></div>
+<nav><button id="b-sheets" data-t="sheets"><span>📊</span>Sheets</button><button id="b-docs" data-t="docs"><span>📝</span>Docs</button><button id="b-slides" data-t="slides"><span>📽️</span>Slides</button><button id="op"><span>📂</span>Open</button><button id="ins"><span>⬇️</span>Install</button></nav><input type="file" id="fi" multiple hidden accept=".csv,.tsv,.txt,.md,.html,.htm,.docx,.xlsx,.xls,.pptx,image/*">
+
+<script>
+const $=id=>document.getElementById(id),T=["sheets","docs","slides"];
+function L(f,t){f.src=t+".html"}
+function openTab(n){if(!T.includes(n))n="sheets";T.forEach(t=>{const f=$("f-"+t),on=t===n;f.classList.toggle("on",on);$("b-"+t).classList.toggle("on",on);if(on&&!f.dataset.l){f.dataset.l=1;L(f,t)}});
+try{localStorage.setItem("hub_tab",n)}catch(e){}try{history.replaceState(null,"","#"+n)}catch(e){}
+try{$("f-"+n).contentWindow.focus()}catch(e){}}
+nav=document.querySelector("nav");nav.addEventListener("click",e=>{const b=e.target.closest("button[data-t]");if(b)openTab(b.dataset.t)});
+document.addEventListener("keydown",e=>{if(e.altKey&&"123".includes(e.key))openTab(T[+e.key-1])});
+let dp;addEventListener("beforeinstallprompt",e=>{e.preventDefault();dp=e;$("ins").style.display="flex"});
+$("ins").onclick=()=>{if(dp){dp.prompt();dp=null;$("ins").style.display="none"}};
+addEventListener("hashchange",()=>openTab(location.hash.slice(1)));
+const Q={sheets:[],docs:[],slides:[]};
+T.forEach(t=>$("f-"+t).addEventListener("load",()=>{$("f-"+t).dataset.r=1;flush(t)}));
+function flush(t){const f=$("f-"+t);while(Q[t].length)f.contentWindow.postMessage(Q[t].shift(),"*")}
+function toast(m){let d=$("tt");if(!d){d=document.createElement("div");d.id="tt";d.style.cssText="position:fixed;left:50%;bottom:80px;transform:translateX(-50%);background:#222;color:#fff;padding:8px 14px;border-radius:8px;z-index:9;font-size:13px;max-width:90%";document.body.appendChild(d)}d.textContent=m;d.style.display="block";clearTimeout(d.t);d.t=setTimeout(()=>d.style.display="none",3500)}
+async function handle(f){const n=f.name||"file",x=(n.split(".").pop()||"").toLowerCase(),ty=f.type||"";let t=null;
+if(["csv","tsv"].includes(x)||ty==="text/csv"||ty==="text/tab-separated-values")t="sheets";
+else if(["txt","md","html","htm"].includes(x)||ty==="text/plain"||ty==="text/html"||ty==="text/markdown")t="docs";
+else if(ty.startsWith("image/"))t="slides";
+if(["docx","xlsx","xls","pptx"].includes(x))return convert(f,x);
+if(!t)return toast("Cannot open "+n+" yet. Supported: docx, xlsx, pptx, csv, tsv, txt, md, html and images");
+const m={type:"open-file",name:n,ext:x};
+if(t==="slides")m.data=await new Promise(r=>{const fr=new FileReader();fr.onload=()=>r(fr.result);fr.readAsDataURL(f)});else m.text=await f.text();
+openTab(t);Q[t].push(m);if($("f-"+t).dataset.r)flush(t);toast("Opened "+n+" in "+t[0].toUpperCase()+t.slice(1))}
+const LIB={docx:"https://cdnjs.cloudflare.com/ajax/libs/mammoth/1.6.0/mammoth.browser.min.js",xlsx:"https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js",pptx:"https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"};
+const lsc=u=>new Promise((r,j)=>{const s=document.createElement("script");s.src=u;s.onload=r;s.onerror=j;document.head.appendChild(s)});
+const dec=s=>s.replace(/&lt;/g,"<").replace(/&gt;/g,">").replace(/&quot;/g,'"').replace(/&apos;/g,"'").replace(/&amp;/g,"&");
+function send(t,m){openTab(t);Q[t].push(m);if($("f-"+t).dataset.r)flush(t)}
+async function convert(f,x){const n=f.name;toast("Converting "+n+"...");try{
+const k=x==="xls"?"xlsx":x;await lsc(LIB[k]);const ab=await f.arrayBuffer();
+if(x==="docx"){const r=await mammoth.convertToHtml({arrayBuffer:ab});send("docs",{type:"open-file",name:n,ext:"html",text:r.value})}
+else if(k==="xlsx"){const wb=XLSX.read(ab,{type:"array"}),many=wb.SheetNames.length>1;wb.SheetNames.forEach(sn=>send("sheets",{type:"open-file",name:(many?sn:n.replace(/\.[^.]+$/,""))+".csv",ext:"csv",text:XLSX.utils.sheet_to_csv(wb.Sheets[sn])}))}
+else{const z=await JSZip.loadAsync(ab),names=Object.keys(z.files).filter(p=>/^ppt\/slides\/slide\d+\.xml$/.test(p)).sort((a,b)=>a.match(/\d+/)[0]-b.match(/\d+/)[0]),sl=[];
+for(const p of names){const xml=await z.files[p].async("string");sl.push([...xml.matchAll(/<a:p>[\s\S]*?<\/a:p>/g)].map(m=>dec([...m[0].matchAll(/<a:t>([^<]*)<\/a:t>/g)].map(t=>t[1]).join(""))).filter(Boolean))}
+send("slides",{type:"open-slides",slides:sl})}
+toast("Opened "+n)}catch(e){toast("Could not open "+n+". The converter needs internet the first time.")}}
+$("op").onclick=()=>$("fi").click();$("fi").onchange=async e=>{for(const f of e.target.files)await handle(f);e.target.value=""};
+if("launchQueue" in window)launchQueue.setConsumer(async p=>{for(const h of p.files)handle(await h.getFile())});
+(async()=>{const n=+new URLSearchParams(location.search).get("shared")||0;if(!n||!("caches" in window))return;try{const c=await caches.open("share-inbox");for(let i=0;i<n;i++){const u=new URL("shared/"+i,document.baseURI).href,r=await c.match(u);if(r){const b=await r.blob();await handle(new File([b],r.headers.get("x-name")||"shared",{type:r.headers.get("content-type")||""}));await c.delete(u)}}history.replaceState(null,"",location.pathname+location.hash)}catch(e){}})();
+let s0="";try{s0=localStorage.getItem("hub_tab")||""}catch(e){}
+openTab(location.hash.slice(1)||s0||"sheets");
+
+if("serviceWorker" in navigator&&location.protocol.startsWith("http"))navigator.serviceWorker.register("sw.js").catch(()=>{});
+function pullAndroid(){if(!window.AndroidHub)return;let s;while((s=AndroidHub.next())){try{const o=JSON.parse(s),b=atob(o.b64),u=new Uint8Array(b.length);for(let i=0;i<b.length;i++)u[i]=b.charCodeAt(i);handle(new File([u],o.name,{type:o.mime}))}catch(e){}}}
+window.pullAndroid=pullAndroid;addEventListener("load",pullAndroid);document.addEventListener("visibilitychange",()=>{if(!document.hidden)pullAndroid()});
+</script><script src="sync.js"></script></body></html>
