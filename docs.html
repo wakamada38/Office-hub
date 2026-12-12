@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Docs</title>
+<meta name="claude:search" content="A Google Docs or Microsoft Word style word processor that runs in the browser. Write rich text with headings, fonts, colors, lists, tables, images and links on a paper-like page. Includes find and replace, word count, multiple saved documents and autosave on the device.">
+<style>
+:root{--desk:#e9ecef;--paper:#fff;--fg:#1f2328;--bd:#d0d7de;--tb:#f8f9fa;--btn:#fff;--ac:#1a73e8;--sel:#e8f0fe;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--desk:#121417;--paper:#1f2226;--fg:#e6e8eb;--bd:#3a3f46;--tb:#22252a;--btn:#2b2f35;--ac:#7fb0ff;--sel:#26364f;color-scheme:dark}}
+:root[data-theme="dark"]{--desk:#121417;--paper:#1f2226;--fg:#e6e8eb;--bd:#3a3f46;--tb:#22252a;--btn:#2b2f35;--ac:#7fb0ff;--sel:#26364f;color-scheme:dark}
+html,body{height:100%;margin:0}
+body{background:var(--desk);color:var(--fg);font:14px system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;display:flex;flex-direction:column;overflow:hidden}
+#top{display:flex;gap:8px;align-items:center;padding:6px 8px;background:var(--tb);border-bottom:1px solid var(--bd);flex:none}
+#ti{flex:1;min-width:0;font:600 16px inherit;border:1px solid transparent;background:transparent;color:var(--fg);padding:6px;border-radius:6px}
+#ti:focus{border-color:var(--ac);outline:0}
+#tb{display:flex;gap:4px;padding:6px;background:var(--tb);border-bottom:1px solid var(--bd);overflow-x:auto;flex:none;align-items:center}
+button,select{flex:none;min-width:34px;height:32px;border:1px solid var(--bd);background:var(--btn);color:var(--fg);border-radius:6px;font:inherit;padding:0 8px;cursor:pointer}
+button:active{background:var(--sel)}
+.sep{width:1px;height:22px;background:var(--bd);flex:none;margin:0 2px}
+label.c{flex:none;display:inline-flex;align-items:center;gap:3px;font-weight:600}
+input[type=color]{width:32px;height:32px;padding:0;border:1px solid var(--bd);border-radius:6px;background:none;flex:none}
+#desk{flex:1;overflow:auto;padding:14px 8px;-webkit-overflow-scrolling:touch}
+#ed{max-width:816px;min-height:1000px;margin:0 auto;background:var(--paper);box-shadow:0 1px 6px rgba(0,0,0,.25);padding:48px 56px;box-sizing:border-box;outline:0;line-height:1.55;font-size:16px;overflow-wrap:anywhere}
+@media (max-width:640px){#ed{padding:20px 16px;min-height:80vh}}
+#ed:empty:before{content:"Start typing…";opacity:.5}
+#ed h1{font-size:2em;margin:.6em 0 .3em}#ed h2{font-size:1.5em;margin:.6em 0 .3em}#ed h3{font-size:1.2em;margin:.6em 0 .3em}
+#ed table{border-collapse:collapse;width:100%;margin:8px 0}#ed td{border:1px solid var(--bd);padding:6px;min-width:40px}
+#ed img{max-width:100%}#ed blockquote{border-left:3px solid var(--ac);margin:8px 0;padding-left:12px;opacity:.85}
+#ed a{color:var(--ac)}
+#st{flex:none;padding:5px 10px;font-size:12px;border-top:1px solid var(--bd);background:var(--tb);display:flex;gap:14px}
+#md{position:fixed;inset:0;background:rgba(0,0,0,.5);display:none;align-items:center;justify-content:center;z-index:20;padding:16px}
+#md>div{background:var(--paper);border:1px solid var(--bd);border-radius:10px;padding:12px;width:100%;max-width:440px;display:flex;flex-direction:column;gap:8px;max-height:80vh;overflow:auto}
+#md input,#md textarea{height:36px;background:var(--paper);color:var(--fg);border:1px solid var(--bd);border-radius:6px;padding:0 8px;font:inherit}
+#md textarea{height:30vh;padding:6px;font:12px monospace}
+.dr{display:flex;gap:6px;align-items:center}.dr .o{flex:1;text-align:left;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+@media print{#top,#tb,#st{display:none}#desk{overflow:visible;padding:0}#ed{box-shadow:none;color:#000;background:#fff}body{display:block;overflow:visible}}
+</style></head><body>
+<div id="top"><button id="bd">📄 Docs</button><input id="ti" placeholder="Untitled document"><button id="bn">＋ New</button><button id="bt">◐</button></div>
+<div id="tb"></div>
+<div id="desk"><div id="ed" contenteditable="true" spellcheck="true"></div></div>
+<div id="st"><span id="s1"></span><span id="s2"></span></div>
+<div id="md"></div><input type="file" id="fi" accept="image/*" hidden>
+<script>
+const $=id=>document.getElementById(id),ed=$("ed"),ti=$("ti");
+let docs={},cur="",sr=null,tm;
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const B=[["↶","undo","","Undo"],["↷","redo","","Redo"],0,["<b>B</b>","bold"],["<i>I</i>","italic"],["<u>U</u>","underline"],["<s>S</s>","strikeThrough"],["x²","superscript"],["x₂","subscript"],0,
+["⇤","justifyLeft"],["↔","justifyCenter"],["⇥","justifyRight"],["≣","justifyFull"],0,["• List","insertUnorderedList"],["1. List","insertOrderedList"],["→","indent"],["←","outdent"],["❝","formatBlock","<blockquote>"],0];
+const sel=(id,o)=>`<select id="${id}">${o.map(x=>`<option value="${x[0]}">${x[1]}</option>`).join("")}</select>`;
+$("tb").innerHTML=sel("blk",[["","Style"],["P","Normal"],["H1","Heading 1"],["H2","Heading 2"],["H3","Heading 3"]])+
+sel("fnt",[["","Font"],["Arial","Arial"],["Georgia","Georgia"],["Times New Roman","Times"],["Courier New","Courier"],["Verdana","Verdana"]])+
+sel("siz",[["","Size"],["1","8"],["2","10"],["3","12"],["4","14"],["5","18"],["6","24"],["7","36"]])+
+B.map(b=>b?`<button data-c="${b[1]}" data-v="${b[2]||""}">${b[0]}</button>`:'<span class="sep"></span>').join("")+
+'<label class="c">A<input type="color" id="tc" value="#d93025"></label><label class="c">🖍<input type="color" id="hc" value="#fff176"></label><span class="sep"></span>'+
+'<button id="lk">🔗</button><button id="im">🖼</button><button id="tbl">▦ Table</button><button data-c="insertHorizontalRule">―</button><button data-c="removeFormat">Tx</button><button id="fr">Find</button><button id="ex">Copy</button>';
+document.addEventListener("selectionchange",()=>{const s=getSelection();if(s.rangeCount&&ed.contains(s.anchorNode))sr=s.getRangeAt(0).cloneRange()});
+function rest(){ed.focus();if(sr){const s=getSelection();s.removeAllRanges();s.addRange(sr)}}
+function cmd(c,v){rest();document.execCommand("styleWithCSS",false,true);document.execCommand(c,false,v||null);sync()}
+$("tb").addEventListener("mousedown",e=>{if(e.target.closest("button"))e.preventDefault()});
+$("tb").addEventListener("click",e=>{const b=e.target.closest("button[data-c]");if(b)cmd(b.dataset.c,b.dataset.v)});
+$("blk").onchange=e=>{cmd("formatBlock","<"+e.target.value+">");e.target.value=""};
+$("fnt").onchange=e=>{cmd("fontName",e.target.value);e.target.value=""};
+$("siz").onchange=e=>{cmd("fontSize",e.target.value);e.target.value=""};
+$("tc").onchange=e=>cmd("foreColor",e.target.value);$("hc").onchange=e=>cmd("hiliteColor",e.target.value);
+function modal(t,f,ok,cb){$("md").innerHTML=`<div><b>${t}</b>${f.map((p,i)=>`<input id="f${i}" placeholder="${p}">`).join("")}<div style="display:flex;gap:8px"><button id="mo" style="flex:1">${ok}</button><button id="mc">Cancel</button></div></div>`;
+$("md").style.display="flex";$("mc").onclick=()=>$("md").style.display="none";if(f.length)$("f0").focus();
+$("mo").onclick=()=>{const v=f.map((_,i)=>$("f"+i).value);$("md").style.display="none";cb(v)}}
+$("lk").onclick=()=>modal("Insert link",["https://example.com"],"Add",v=>{if(v[0])cmd("createLink",/^(https?:|mailto:)/.test(v[0])?v[0]:"https://"+v[0])});
+$("im").onclick=()=>$("fi").click();
+$("fi").onchange=e=>{const f=e.target.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{const i=new Image();i.onload=()=>{const s=Math.min(1,900/i.width),c=document.createElement("canvas");c.width=i.width*s;c.height=i.height*s;c.getContext("2d").drawImage(i,0,0,c.width,c.height);cmd("insertImage",c.toDataURL("image/jpeg",.85))};i.src=r.result};r.readAsDataURL(f);e.target.value=""};
+$("tbl").onclick=()=>modal("Insert table",["Rows (e.g. 3)","Columns (e.g. 3)"],"Insert",v=>{const r=Math.min(30,+v[0]||3),c=Math.min(10,+v[1]||3);cmd("insertHTML","<table>"+("<tr>"+"<td><br></td>".repeat(c)+"</tr>").repeat(r)+"</table><p><br></p>")});
+$("fr").onclick=()=>modal("Find and replace",["Find","Replace with"],"Replace all",v=>{if(!v[0])return;const re=new RegExp(v[0].replace(/[.*+?^${}()|[\]\\]/g,"\\$&"),"gi"),w=document.createTreeWalker(ed,4),ns=[];let n=0,x;while(x=w.nextNode())ns.push(x);
+ns.forEach(t=>{const m=t.nodeValue.match(re);if(m){n+=m.length;t.nodeValue=t.nodeValue.replace(re,v[1])}});sync();$("s2").textContent=n+" replaced"});
+$("ex").onclick=()=>{$("md").innerHTML=`<div><b>Copy or export</b><textarea id="ta"></textarea><div style="display:flex;gap:8px"><button id="c1" style="flex:1">Copy text</button><button id="c2" style="flex:1">Copy HTML</button><button id="mc">Close</button></div></div>`;
+$("md").style.display="flex";$("ta").value=ed.innerText;
+const cp=t=>{$("ta").value=t;$("ta").select();try{navigator.clipboard.writeText(t).catch(()=>document.execCommand("copy"))}catch(e){document.execCommand("copy")}};
+$("c1").onclick=()=>cp(ed.innerText);$("c2").onclick=()=>cp(ed.innerHTML);$("mc").onclick=()=>$("md").style.display="none"};
+function stat(){const t=ed.innerText.trim();$("s1").textContent=(t?t.split(/\s+/).length:0)+" words · "+t.length+" chars"}
+function save(){try{docs[cur]={t:ti.value||"Untitled document",h:ed.innerHTML,u:Date.now()};localStorage.setItem("docs",JSON.stringify(docs));localStorage.setItem("cur",cur)}catch(e){$("s2").textContent="Could not save"}}
+function sync(){stat();clearTimeout(tm);tm=setTimeout(save,500);$("s2").textContent=""}
+function load(id){cur=id;ed.innerHTML=docs[id].h;ti.value=docs[id].t;document.title=docs[id].t;stat();try{localStorage.setItem("cur",id)}catch(e){}}
+function newDoc(){save();const id="d"+Date.now();docs[id]={t:"Untitled document",h:"<p><br></p>",u:Date.now()};load(id);ed.focus()}
+ed.addEventListener("input",sync);ti.addEventListener("input",sync);
+$("bn").onclick=newDoc;
+$("bd").onclick=()=>{save();const ids=Object.keys(docs).sort((a,b)=>docs[b].u-docs[a].u);
+$("md").innerHTML=`<div><b>Your documents</b>${ids.map(i=>`<div class="dr"><button class="o" data-o="${i}">${i===cur?"● ":""}${esc(docs[i].t)}</button><button data-d="${i}">🗑</button></div>`).join("")}<button id="mc">Close</button></div>`;
+$("md").style.display="flex";$("mc").onclick=()=>$("md").style.display="none"};
+$("md").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;
+if(b.dataset.o){load(b.dataset.o);$("md").style.display="none"}
+if(b.dataset.d){if(b.textContent!=="Sure?"){b.textContent="Sure?";return}const i=b.dataset.d;if(Object.keys(docs).length<2){b.textContent="Last one";return}delete docs[i];if(i===cur)load(Object.keys(docs)[0]);save();$("bd").click()}});
+$("bt").onclick=()=>{const d=document.documentElement,dk=d.dataset.theme==="dark"||(!d.dataset.theme&&matchMedia("(prefers-color-scheme:dark)").matches);d.dataset.theme=dk?"light":"dark"};
+document.addEventListener("keydown",e=>{if((e.ctrlKey||e.metaKey)&&e.key==="s"){e.preventDefault();save();$("s2").textContent="Saved"}});
+try{docs=JSON.parse(localStorage.getItem("docs")||"{}");cur=localStorage.getItem("cur")||""}catch(e){}
+if(!docs[cur]){cur=Object.keys(docs)[0]||"";}
+if(!cur){cur="d1";docs.d1={t:"Welcome",h:"<h1>Welcome to Docs</h1><p>Type here. Use the toolbar for <b>bold</b>, <i>italic</i>, <u>underline</u>, colors, lists, tables, images and links.</p><ul><li>Documents save automatically on this device</li><li>Open the Docs button to switch between documents</li></ul><p><br></p>",u:Date.now()}}
+load(cur);
+</script></body></html>
